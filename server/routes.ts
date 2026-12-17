@@ -1,7 +1,7 @@
 import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { AnthropicService } from "./anthropic";
+import { GeminiService } from "./gemini";
 import 'dotenv/config';
 // --- Local type definitions (copied from shared/types.ts) ---
 export interface Field {
@@ -65,22 +65,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Get API key from environment variable (Replit secrets)
-      const apiKey = process.env.ANTHROPIC_API_KEY;
+      const apiKey = process.env.GEMINI_API_KEY;
       
       if (!apiKey) {
         return res.status(500).json({ message: "API key is not configured on the server" });
       }
       
-      // Initialize Anthropic service with API key
-      const anthropicService = new AnthropicService();
+     // Initialize Gemini service
+      const geminiService = new GeminiService();
       
       // Generate schema from prompt
-      const { schema, sqlCode } = await anthropicService.generateDatabaseSchema(prompt, dbType);
-      
-      return res.status(200).json({
-        schema,
-        sqlCode
-      });
+      const { schema, sqlCode } =
+  await geminiService.generateDatabaseSchema(prompt, dbType);
+
+return res.status(200).json({
+  schema,
+  sqlCode
+});
     } catch (error) {
       console.error("Error generating schema:", error);
       return res.status(500).json({ 
@@ -90,28 +91,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Endpoint to validate API key
-  app.post("/api/auth/validate-key", async (req: Request, res: Response) => {
-    try {
-      const { apiKey } = req.body;
-      
-      if (!apiKey) {
-        return res.status(400).json({ message: "API key is required" });
-      }
-      
-      // Simple validation by creating a new Anthropic service
-      // A more robust implementation would make a lightweight call to the API
-      try {
-        const anthropicService = new AnthropicService();
-        return res.status(200).json({ valid: true });
-      } catch (error) {
-        return res.status(200).json({ valid: false });
-      }
-    } catch (error) {
-      console.error("Error validating API key:", error);
-      return res.status(500).json({ message: "Failed to validate API key" });
-    }
-  });
+ // Endpoint to validate Gemini API key
+  app.post("/api/auth/validate-key", async (_req: Request, res: Response) => {
+  try {
+    const geminiService = new GeminiService();
+    const valid = await geminiService.validateApiKey();
+
+    return res.status(valid ? 200 : 401).json({ valid });
+  } catch (error) {
+    console.error("Gemini API validation error:", error);
+
+    return res.status(500).json({
+      valid: false,
+      message: "Failed to validate Gemini API key"
+    });
+  }
+});
 
   // Project endpoints
   app.post("/api/projects", async (req: Request, res: Response) => {
@@ -219,3 +214,4 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const httpServer = createServer(app);
   return httpServer;
 }
+

@@ -315,7 +315,7 @@ export function useSchema() {
         }
         
         // Check if the relationship type is valid
-        if (!relationship.type || !['1:1', '1:N', 'N:M'].includes(relationship.type)) {
+        if (!relationship.type || !['1:1', '1:N', 'N:M', 'MANY_TO_ONE', 'many-to-one', 'ONE_TO_MANY', 'one-to-many'].includes(relationship.type)) {
           errors.push(`Relationship '${relationship.id}' has invalid type '${relationship.type}'`);
         }
       }
