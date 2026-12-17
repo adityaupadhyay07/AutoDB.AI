@@ -30,7 +30,8 @@ There is an urgent need for a **smarter, faster, and more intuitive solution** t
 ## 🛠️ Tech Stack
 - **Frontend**: React.js (TypeScript)
 - **Backend**: Node.js (TypeScript)
-- **AI Model**: Claude Sonnet 3.7
+- **AI Model**: Google Gemini 3.8 Flash
+- **AI Integration**: Google Gemini API (@google/genai SDK)
 
 ---
 
