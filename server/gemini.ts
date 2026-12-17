@@ -39,6 +39,7 @@ export interface DatabaseSchema {
 
 export class GeminiService {
   private ai: GoogleGenAI;
+  private readonly model = "gemini-3.8-flash";
 
   constructor() {
     const apiKey = process.env.GEMINI_API_KEY;
@@ -50,13 +51,64 @@ export class GeminiService {
     this.ai = new GoogleGenAI({ apiKey });
   }
 
+  // Retry temporary Gemini API errors with exponential backoff.
+  private async withRetry<T>(
+    operation: () => Promise<T>,
+    maxAttempts = 4
+  ): Promise<T> {
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        return await operation();
+      } catch (error: unknown) {
+        const err = error as {
+          status?: number | string;
+          statusCode?: number | string;
+          code?: number | string;
+          message?: string;
+        };
+
+        const details = [
+          err.status,
+          err.statusCode,
+          err.code,
+          err.message
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toUpperCase();
+
+        const retryable =
+          /429|500|502|503|504|UNAVAILABLE|RESOURCE_EXHAUSTED|INTERNAL/.test(
+            details
+          );
+
+        if (!retryable || attempt === maxAttempts) {
+          throw error;
+        }
+
+        const delay = 2000 * Math.pow(2, attempt - 1);
+
+        console.warn(
+          `Gemini temporary error. Retry ${attempt}/${maxAttempts - 1} in ${delay / 1000}s.`
+        );
+
+        await new Promise(resolve => setTimeout(resolve, delay));
+      }
+    }
+
+    throw new Error("Gemini request failed after retries");
+  }
+
   async validateApiKey(): Promise<boolean> {
     try {
-      await this.ai.models.generateContent({
-        model: "gemini-3.8-flash",
-        contents: "Reply with OK.",
-        config: { maxOutputTokens: 10 }
-      });
+      await this.withRetry(() =>
+        this.ai.models.generateContent({
+          model: this.model,
+          contents: "Reply with OK.",
+          config: { maxOutputTokens: 10 }
+        })
+      );
+
       return true;
     } catch (error) {
       console.error("Gemini validation failed:", error);
@@ -112,15 +164,17 @@ Requirements:
 - Return raw JSON without Markdown.
 `;
 
-      const response = await this.ai.models.generateContent({
-        model: "gemini-3.8-flash",
-        contents: `${systemPrompt}\n\nUser requirement:\n${prompt}`,
-        config: {
-          responseMimeType: "application/json",
-          temperature: 0.2,maxOutputTokens: 16384
-          
-        }
-      });
+      const response = await this.withRetry(() =>
+        this.ai.models.generateContent({
+          model: this.model,
+          contents: `${systemPrompt}\n\nUser requirement:\n${prompt}`,
+          config: {
+            responseMimeType: "application/json",
+            temperature: 0.2,
+            maxOutputTokens: 16384
+          }
+        })
+      );
 
       const content = response.text;
 
@@ -146,6 +200,7 @@ Requirements:
 
     } catch (error) {
       console.error("Gemini schema generation failed:", error);
+
       throw new Error(
         `Failed to generate database schema: ${
           error instanceof Error ? error.message : "Unknown error"
