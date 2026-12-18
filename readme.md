@@ -4,6 +4,10 @@
 
 **🏆 Hack X ACM Hackathon Winning Project**
 
+🚀 Live Demo: https://autodb-ai-xyra.onrender.com
+
+GitHub: https://github.com/adityaupadhyay07/AutoDB.AI
+
 ## 🚀 Problem Statement
 Database design is a crucial part of software development, but manual schema creation is time-consuming, error-prone, and inefficient. Managing relationships, ensuring structural integrity, and making modifications demand tedious updates, slowing down innovation.
 
@@ -55,7 +59,7 @@ npm run dev
 ```
 After running the above command, **both the client and server will start automatically**.
 
-🔗 Check the application on **`localhost:5003`**
+🔗 Check the application on **`localhost:5002`**
 
 ---
 
@@ -71,14 +75,24 @@ After running the above command, **both the client and server will start automat
 
 ---
 
+🌐 Deployment
+
+The application is deployed on Render.
+
+Live Application: https://autodb-ai-xyra.onrender.com
+
+Note: The free Render instance may take some time to wake up after inactivity.
+
+---
+
 ## 🤝 Contributing
 We welcome contributions! Follow these steps to contribute:
 
 1. **Fork** the repository
-2. **Create** a new branch (`git checkout -b feature-name`)
-3. **Commit** your changes (`git commit -m 'Add new feature'`)
-4. **Push** to your branch (`git push origin feature-name`)
-5. **Create a Pull Request**
+2. **Create** a new branch (`git checkout -b feature-name`).
+3. **Commit** your changes (`git commit -m 'Add new feature'`).
+4. **Push** to your branch (`git push origin feature-name`).
+5. **Create a Pull Request.**
 
 Feel free to open issues for **bug reports**, **feature requests**, or **enhancements**!
 
